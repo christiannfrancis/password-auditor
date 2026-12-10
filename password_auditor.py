@@ -123,6 +123,23 @@ def analyze_password(password, common_passwords, dictionary_words):
     }
 
 
+def rate_password(result):
+    # The menu and the dataset script both use these rating rules.
+    if result["common"] or result["decorated_common"] or result["passed"] <= 2:
+        return "Weak"
+
+    has_warning = (
+        bool(result["dictionary_words"])
+        or result["repeated"]
+        or result["sequence"]
+    )
+
+    if result["passed"] == 5 and not has_warning:
+        return "Strong"
+
+    return "Moderate"
+
+
 def check_password(password, common_passwords, dictionary_words):
     if not password or password.isspace():
         print("Please enter a sample password.")
@@ -172,14 +189,7 @@ def check_password(password, common_passwords, dictionary_words):
     if not warnings:
         print("No matches found by the current pattern checks.")
 
-    # Use the checks and warnings to rate the password.
-    if result["common"] or result["decorated_common"] or result["passed"] <= 2:
-        strength = "Weak"
-    elif result["passed"] == 5 and not warnings:
-        strength = "Strong"
-    else:
-        strength = "Moderate"
-
+    strength = rate_password(result)
     print("\nPassword strength:", strength)
 
     if result["common"] or result["decorated_common"]:
